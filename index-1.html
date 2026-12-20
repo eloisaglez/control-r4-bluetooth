@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control R4 Bluetooth</title>
+<style>
+  :root { --azul:#1f5fbf; --verde:#2e8b57; --rojo:#c0392b; --gris:#e8ecf1; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, Calibri, sans-serif; margin: 0; padding: 20px;
+         background: #f6f8fb; color: #1b2430; max-width: 480px; margin-inline: auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 12px; }
+  #estado { padding: 12px 14px; border-radius: 10px; background: var(--gris); font-weight: 600; margin-bottom: 16px; }
+  #estado.ok { background: #d7f0e0; color: #14532d; }
+  #estado.error { background: #f8d7d3; color: #7a1f14; }
+  .fila { display: flex; gap: 10px; margin-bottom: 20px; }
+  button { font-size: 1.1rem; border: 0; border-radius: 12px; padding: 16px; cursor: pointer; color: #fff; font-weight: 600; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .fila button { flex: 1; }
+  #conectar { background: var(--azul); }
+  #desconectar { background: #6b7785; }
+  .grande { display: block; width: 100%; margin-bottom: 12px; font-size: 1.3rem; padding: 22px; }
+  #b1 { background: #e0a100; }
+  #b2 { background: var(--rojo); }
+  #b3 { background: #8e44ad; }
+  #b0 { background: #34495e; }
+  #aviso { display: none; background: #fff3cd; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+  <h1>Control de la UNO R4 WiFi</h1>
+  <div id="aviso">Este navegador no admite Web Bluetooth. En iPhone, abre esta página con la app gratuita <strong>Bluefy</strong>.</div>
+  <div id="estado">Desconectado</div>
+
+  <div class="fila">
+    <button id="conectar">Conectar</button>
+    <button id="desconectar" disabled>Desconectar</button>
+  </div>
+
+  <button class="grande" id="b1" disabled>LED naranja</button>
+  <button class="grande" id="b2" disabled>Matriz</button>
+  <button class="grande" id="b3" disabled>LED + Matriz</button>
+  <button class="grande" id="b0" disabled>Apagar todo</button>
+
+<script>
+  const SERVICIO = '19b10000-e8f2-537e-4f6c-d104768a1214';
+  const CARACT   = '19b10001-e8f2-537e-4f6c-d104768a1214';
+
+  let dispositivo = null;
+  let caracteristica = null;
+
+  const estado = document.getElementById('estado');
+  const botonesLed = ['b0', 'b1', 'b2', 'b3'].map(id => document.getElementById(id));
+  const btnConectar = document.getElementById('conectar');
+  const btnDesconectar = document.getElementById('desconectar');
+
+  function mostrar(texto, clase) {
+    estado.textContent = texto;
+    estado.className = clase || '';
+  }
+
+  function activarBotones(conectado) {
+    botonesLed.forEach(b => b.disabled = !conectado);
+    btnConectar.disabled = conectado;
+    btnDesconectar.disabled = !conectado;
+  }
+
+  async function conectar() {
+    try {
+      mostrar('Buscando la placa...');
+      dispositivo = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [SERVICIO] }]
+      });
+      dispositivo.addEventListener('gattserverdisconnected', () => {
+        caracteristica = null;
+        activarBotones(false);
+        mostrar('Desconectado');
+      });
+      mostrar('Conectando...');
+      const servidor = await dispositivo.gatt.connect();
+      const servicio = await servidor.getPrimaryService(SERVICIO);
+      caracteristica = await servicio.getCharacteristic(CARACT);
+      activarBotones(true);
+      mostrar('Conectado a ' + (dispositivo.name || 'la placa'), 'ok');
+    } catch (e) {
+      activarBotones(false);
+      mostrar('Error: ' + e.message, 'error');
+    }
+  }
+
+  async function enviar(valor) {
+    if (!caracteristica) return;
+    try {
+      const datos = Uint8Array.of(valor);
+      if (caracteristica.writeValueWithResponse) {
+        await caracteristica.writeValueWithResponse(datos);
+      } else {
+        await caracteristica.writeValue(datos);
+      }
+      mostrar('Enviado: ' + valor, 'ok');
+    } catch (e) {
+      mostrar('Error al enviar: ' + e.message, 'error');
+    }
+  }
+
+  function desconectar() {
+    if (dispositivo && dispositivo.gatt.connected) dispositivo.gatt.disconnect();
+  }
+
+  if (!('bluetooth' in navigator)) {
+    document.getElementById('aviso').style.display = 'block';
+    btnConectar.disabled = true;
+  }
+
+  btnConectar.addEventListener('click', conectar);
+  btnDesconectar.addEventListener('click', desconectar);
+  document.getElementById('b0').addEventListener('click', () => enviar(0));
+  document.getElementById('b1').addEventListener('click', () => enviar(1));
+  document.getElementById('b2').addEventListener('click', () => enviar(2));
+  document.getElementById('b3').addEventListener('click', () => enviar(3));
+</script>
+</body>
+</html>
