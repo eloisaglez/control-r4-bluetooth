@@ -75,9 +75,8 @@ En iPhone también puedes crear tus propios botones con una app gratuita. Sigue 
 | nRF Connect | Sí | Sí |
 | Página web (Web Bluetooth) | Chrome | Bluefy (Safari no lo admite) |
 | App BLE Controller ([guía](BLE_CONTROLLER.md)) | No comprobado | Sí |
-| App Inventor con la extensión BluetoothLE | Sí (Companion o APK) | No es fiable (la Companion de la App Store no admite extensiones) |
 
-Probado: iPhone con nRF Connect, con la página web en Bluefy y con la app BLE Controller. Sin probar en este proyecto: Android y App Inventor.
+Probado: iPhone con nRF Connect, con la página web en Bluefy y con la app BLE Controller. Sin probar en este proyecto: Android.
 
 ## Problemas frecuentes
 
@@ -87,7 +86,6 @@ Probado: iPhone con nRF Connect, con la página web en Bluefy y con la app BLE C
 | La placa no aparece en *Puerto* | Doble pulsación rápida de RESET (el LED late) y mira si sale un puerto nuevo. |
 | La placa no sale en el escaneo o se queda en "Connecting" | Pulsa RESET; si no basta, desenchufa y vuelve a enchufar el USB. Cierra las apps que la usen. |
 | Los botones no encienden nada | En nRF Connect, escribe con formato **Byte array** (`01`), no como texto. |
-| App Inventor en iPhone da "unrecognized selector" | Usa la página web con Bluefy o un móvil Android. |
 
 ## Ampliaciones
 
