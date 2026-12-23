@@ -2,6 +2,13 @@
 
 Proyecto de aula: controlar desde el móvil el LED naranja y la matriz de LED de una **Arduino UNO R4 WiFi** mediante Bluetooth LE (BLE), sin cables.
 
+> **Importante: este proyecto usa solo BLE, no Bluetooth clásico.**
+>
+> - **Página web:** solo se conecta con placas que tengan BLE.
+> - **iPhone:** con este tipo de placas solo funciona BLE.
+>
+> Más información en [BLE y Bluetooth clásico: no son lo mismo](BLE_CONTROLLER.md#ble-y-bluetooth-clásico-no-son-lo-mismo).
+
 ## Contenido del repositorio
 
 | Archivo | Para qué sirve |
