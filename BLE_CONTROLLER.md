@@ -1,8 +1,11 @@
 # Controlar la placa con la app BLE Controller
 
-Con esta app para iPhone puedes crear tus propios botones y encender los LED sin usar la página web. Sirven los mismos sketches de este repositorio, sin cambiarlos.
+Con esta app para el móvil puedes crear tus propios botones y encender los LED sin usar la página web. Sirven los mismos sketches de este repositorio, sin cambiarlos.
 
-App: [BLE Controller – Arduino ESP32](https://apps.apple.com/es/app/ble-controller-arduino-esp32/id6754522781?l=es-ES) (gratuita, en inglés).
+Descarga (la app está en inglés):
+
+- **iPhone:** [BLE Controller en la App Store](https://apps.apple.com/es/app/ble-controller-arduino-esp32/id6754522781?l=es-ES). Es la versión probada con estas placas.
+- **Android:** [BLE Controller en Google Play](https://play.google.com/store/apps/details?id=com.circuitmagic.iot). Sin probar todavía con estas placas.
 
 ## ¿Con qué placas funciona?
 
@@ -37,9 +40,21 @@ No hay que conectar nada: se usan el LED naranja y la matriz de la placa. Sigue 
    - ESP32: **ESP32-LED-xxxx** (las cuatro últimas cifras cambian en cada placa).
    - UNO R4 WiFi: **R4-LED** (a veces sale como "Arduino").
 
+En Android, mira antes en **Settings** que el **modo clásico** esté desactivado: estas placas usan BLE.
+
 ## 3. Crear los botones
 
-Crea un botón por cada acción, con el nombre que quieras y uno de estos comandos. Escribe solo el número, sin espacios ni comillas.
+Estos pasos son de la versión de Android. En iPhone los nombres o el orden pueden variar un poco.
+
+1. Con la placa conectada, entra en **Remote**.
+2. Pulsa **Edit** y después **Add button**.
+3. Ponle un nombre (por ejemplo, *Encender*), un color y un icono (por ejemplo, una bombilla).
+4. En el comando, escribe solo el número, sin espacios ni comillas. Es lo que recibe la placa.
+5. Pulsa **Save**.
+6. Repite los pasos para el botón de apagar, con el comando `0`.
+7. Pulsa **Done** para salir de la edición y prueba los botones.
+
+### Qué comando poner
 
 | Comando | ESP32 | UNO R4 WiFi |
 | --- | --- | --- |
@@ -56,6 +71,12 @@ Para el ESP32 con un solo LED en GPIO4 bastan dos botones:
 Cada comando fija el estado de los dos LED. Por ejemplo, `1` enciende el primero y apaga el segundo. Al desconectar la app, la placa lo apaga todo.
 
 Si usas la página web con el ESP32, el botón **LED naranja** controla el LED de GPIO4 y el botón **Matriz**, el de GPIO2.
+
+## 4. Probar sin botones: el Terminal
+
+En **Terminal** puedes escribir el comando a mano: envía `1` para encender y `0` para apagar. Sirve para saber si el fallo está en un botón mal configurado o en la conexión.
+
+La placa no contesta, así que es normal que no aparezca ningún mensaje de respuesta: fíjate en el LED.
 
 ## Qué modelos de ESP32 sirven
 
