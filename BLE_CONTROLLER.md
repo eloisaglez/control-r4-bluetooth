@@ -9,7 +9,7 @@ App: [BLE Controller – Arduino ESP32](https://apps.apple.com/es/app/ble-contro
 | Placa | ¿Sirve? | Sketch |
 | --- | --- | --- |
 | ESP32 | **Sí, probado** con los comandos `2` y `0` | [`control_esp32/control_esp32.ino`](control_esp32/control_esp32.ino) |
-| Arduino UNO R4 WiFi | **Debería servir, sin probar todavía** | [`control_r4.ino`](control_r4.ino) |
+| Arduino UNO R4 WiFi | **Sí, probado** | [`control_r4.ino`](control_r4.ino) |
 | Arduino UNO R4 Minima, UNO R3 | No directamente: no tienen Bluetooth. Haría falta un módulo BLE y otro sketch | – |
 
 ## 1. Preparar la placa

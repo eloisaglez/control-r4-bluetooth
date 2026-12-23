@@ -74,9 +74,10 @@ En iPhone también puedes crear tus propios botones con una app gratuita. Sigue 
 | --- | --- | --- |
 | nRF Connect | Sí | Sí |
 | Página web (Web Bluetooth) | Chrome | Bluefy (Safari no lo admite) |
+| App BLE Controller ([guía](BLE_CONTROLLER.md)) | No comprobado | Sí |
 | App Inventor con la extensión BluetoothLE | Sí (Companion o APK) | No es fiable (la Companion de la App Store no admite extensiones) |
 
-Probado: iPhone con nRF Connect y con la página web en Bluefy. Sin probar en este proyecto: Android y App Inventor.
+Probado: iPhone con nRF Connect, con la página web en Bluefy y con la app BLE Controller. Sin probar en este proyecto: Android y App Inventor.
 
 ## Problemas frecuentes
 
