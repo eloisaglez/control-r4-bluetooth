@@ -9,6 +9,7 @@ Proyecto de aula: controlar desde el móvil el LED naranja y la matriz de LED de
 | `index.html` | Página web con botones de iconos que se conecta a la placa (Web Bluetooth). Es la que publica GitHub Pages. |
 | `control_r4/control_r4.ino` | Programa (sketch) que se sube a la placa. |
 | `control_esp32/control_esp32.ino` | El mismo control para una placa ESP32. |
+| `motores/` | Sketches para probar órdenes de motor (avanzar, retroceder, parar) en la R4 y en el ESP32, con su [guía](motores/README.md). |
 | `BLE_CONTROLLER.md` | Guía para usar la app BLE Controller en lugar de la web. |
 | `README.md` | Esta explicación. |
 
