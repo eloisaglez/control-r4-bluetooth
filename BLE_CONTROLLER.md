@@ -40,7 +40,7 @@ No hay que conectar nada: se usan el LED naranja y la matriz de la placa. Sigue 
    - ESP32: **ESP32-LED-xxxx** (las cuatro últimas cifras cambian en cada placa).
    - UNO R4 WiFi: **R4-LED** (a veces sale como "Arduino").
 
-En Android, mira antes en **Settings** que el **modo clásico** esté desactivado: estas placas usan BLE.
+En Android, mira antes en **Settings** que el **modo clásico** esté desactivado: estos sketches usan BLE ([¿qué diferencia hay?](#ble-y-bluetooth-clásico-no-son-lo-mismo)).
 
 ## 3. Crear los botones
 
@@ -78,20 +78,41 @@ En **Terminal** puedes escribir el comando a mano: envía `1` para encender y `0
 
 La placa no contesta, así que es normal que no aparezca ningún mensaje de respuesta: fíjate en el LED.
 
+## BLE y Bluetooth clásico: no son lo mismo
+
+Son dos tipos de Bluetooth distintos y **no se entienden entre sí**. Este proyecto usa **solo BLE**.
+
+| | BLE | Bluetooth clásico |
+| --- | --- | --- |
+| Cómo se conecta | Desde la app o la web, sin emparejar antes | Primero se empareja en los ajustes del móvil |
+| Sketch de la placa | Los de este repositorio | Los que usan `BluetoothSerial` |
+| Modo en la app BLE Controller | BLE | Clásico (en Android) |
+| Página web de este proyecto | Sí | **No** |
+| iPhone | Sí | No, con este tipo de placas |
+| UNO R4 WiFi | Sí | No |
+| ESP32 original | Sí | Sí |
+
+- **El modo de la app tiene que coincidir con el sketch de la placa.** Con los sketches de este repositorio, elige siempre BLE. Si no coinciden, no conectan.
+- **El ESP32 original admite los dos tipos**, pero es el sketch el que decide cuál se usa. Con el de este repositorio funciona por BLE.
+
+### ¿Se puede conectar la web a una placa que no sea BLE?
+
+No. La página de este proyecto usa **Web Bluetooth**, que solo funciona con BLE: una placa que solo tenga Bluetooth clásico no aparecerá en la lista.
+
+Para el Bluetooth clásico habría que hacer **otra página** con otra tecnología, [Web Serial](https://developer.chrome.com/blog/serial-over-bluetooth), y poner en la placa un sketch con `BluetoothSerial`. Funciona en Chrome para ordenador y en versiones recientes de Chrome para Android, pero no en iPhone. Con BLE no hace falta nada de esto.
+
 ## Qué modelos de ESP32 sirven
 
-Hay dos tipos de Bluetooth que no son compatibles entre sí: el **clásico** y el **BLE**. Este proyecto usa **BLE**, así que la placa tiene que tenerlo:
+Para este proyecto, la placa necesita **BLE**. No importa si además tiene Bluetooth clásico, porque no se usa.
 
-| Modelo | BLE | Bluetooth clásico | ¿Sirve para este proyecto? |
-| --- | --- | --- | --- |
-| ESP32 original (WROOM-32, WROOM-32D…) | Sí | Sí | **Sí, probado** |
-| ESP32-S3, ESP32-C3, ESP32-C6 | Sí | No | Debería servir, sin probar |
-| ESP32-S2 | No | No | No |
+| Modelo | ¿Tiene BLE? | ¿Sirve para este proyecto? |
+| --- | --- | --- |
+| ESP32 original (WROOM-32, WROOM-32D…) | Sí (y también clásico, que aquí no se usa) | **Sí, probado** |
+| ESP32-S3, ESP32-C3, ESP32-C6 | Sí | Debería servir, sin probar |
+| ESP32-S2 | No tiene Bluetooth | No |
 
 - **Los pines cambian según la placa.** Mira su esquema y, si hace falta, cambia `PIN_LED1` y `PIN_LED2` al principio del sketch. El LED integrado tampoco está siempre en GPIO2: muchas placas S3, C3 y C6 llevan un LED RGB en otro pin, que este sketch no controla.
 - **En el IDE**, elige en *Herramientas → Placa* el modelo que corresponda.
-- **En la app**, si te deja elegir el tipo de Bluetooth, usa **BLE** y no el modo clásico.
-- **Cuidado con los ejemplos de internet:** los que usan `BluetoothSerial` son de Bluetooth clásico. Solo funcionan en el ESP32 original y no sirven para la página web, el iPhone ni la UNO R4 WiFi.
 
 ## Si algo no funciona
 
