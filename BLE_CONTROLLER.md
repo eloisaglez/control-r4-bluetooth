@@ -94,7 +94,12 @@ Son dos tipos de Bluetooth distintos y **no se entienden entre sí**. Este proye
 
 - **El modo de la app tiene que coincidir con el sketch de la placa.** Con los sketches de este repositorio, elige siempre BLE. Si no coinciden, no conectan.
 - **El ESP32 original admite los dos tipos**, pero es el sketch el que decide cuál se usa. Con el de este repositorio funciona por BLE.
-- **La página web solo se conecta por BLE.** Una placa que solo tenga Bluetooth clásico no aparecerá en ella.
+
+### ¿Se puede conectar la web a una placa que no sea BLE?
+
+No. La página de este proyecto usa **Web Bluetooth**, que solo funciona con BLE: una placa que solo tenga Bluetooth clásico no aparecerá en la lista.
+
+Para el Bluetooth clásico habría que hacer **otra página** con otra tecnología, [Web Serial](https://developer.chrome.com/blog/serial-over-bluetooth), y poner en la placa un sketch con `BluetoothSerial`. Funciona en Chrome para ordenador y en versiones recientes de Chrome para Android, pero no en iPhone. Con BLE no hace falta nada de esto.
 
 ## Qué modelos de ESP32 sirven
 
