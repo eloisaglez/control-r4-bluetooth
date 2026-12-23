@@ -59,7 +59,7 @@ Si usas la página web con el ESP32, el botón **LED naranja** controla el LED d
 
 ## Qué modelos de ESP32 sirven
 
-Hay dos tipos de Bluetooth que no son compatibles entre sí: el **clásico** y el **BLE** (Bluetooth LE). Este proyecto usa **BLE**, así que la placa tiene que tenerlo:
+Hay dos tipos de Bluetooth que no son compatibles entre sí: el **clásico** y el **BLE**. Este proyecto usa **BLE**, así que la placa tiene que tenerlo:
 
 | Modelo | BLE | Bluetooth clásico | ¿Sirve para este proyecto? |
 | --- | --- | --- | --- |

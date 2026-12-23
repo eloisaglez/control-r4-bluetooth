@@ -1,4 +1,4 @@
-// Control de un ESP32 (ESP32-WROOM-32D y similares) por Bluetooth LE
+// Control de un ESP32 (ESP32-WROOM-32D y similares) por BLE
 // Valor recibido (1 byte): bit 0 = LED 1, bit 1 = LED 2
 //   0 = todo apagado, 1 = LED 1, 2 = LED 2, 3 = los dos
 // Usa los mismos UUID que el sketch de la UNO R4, así que sirve la misma web.
@@ -8,7 +8,7 @@
 // NO uses la librería ArduinoBLE en este sketch.
 //
 // Qué modelos de ESP32 sirven:
-//   Este sketch usa Bluetooth LE (BLE), no Bluetooth clásico.
+//   Este sketch usa BLE, no Bluetooth clásico.
 //   Tienen BLE: ESP32 original (WROOM-32), S3, C3 y C6. El S2 no tiene Bluetooth.
 //   Está probado solo en un ESP32 original. En otros modelos, comprueba en el
 //   esquema de la placa qué pines puedes usar y cambia PIN_LED1 y PIN_LED2.
