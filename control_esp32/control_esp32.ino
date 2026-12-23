@@ -8,13 +8,13 @@
 // NO uses la librería ArduinoBLE en este sketch.
 //
 // Conexiones:
-//   LED 1: el integrado de la placa, si lo tiene en GPIO2.
-//          Si no lo tiene, un LED externo igual que el LED 2.
-//   LED 2: GPIO4 -> resistencia de 220 ohmios -> pata larga del LED;
+//   LED 1: GPIO4 -> resistencia de 220 ohmios -> pata larga del LED;
 //          pata corta del LED -> GND
+//   LED 2 (opcional): GPIO2. Muchas placas ESP32 llevan ahí un LED integrado.
+//          Si la tuya no lo tiene, puedes conectar otro LED igual que el LED 1.
 
-const int PIN_LED1 = 2;
-const int PIN_LED2 = 4;
+const int PIN_LED1 = 4;
+const int PIN_LED2 = 2;   // opcional
 
 #define UUID_SERVICIO "19B10000-E8F2-537E-4F6C-D104768A1214"
 #define UUID_CARACT   "19B10001-E8F2-537E-4F6C-D104768A1214"
