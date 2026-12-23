@@ -70,7 +70,7 @@ Para el ESP32 con un solo LED en GPIO4 bastan dos botones:
 
 Cada comando fija el estado de los dos LED. Por ejemplo, `1` enciende el primero y apaga el segundo. Al desconectar la app, la placa lo apaga todo.
 
-Si usas la página web con el ESP32, el botón **LED naranja** controla el LED de GPIO4 y el botón **Matriz**, el de GPIO2.
+Con la página web pasa lo mismo: en el ESP32, el botón que envía `1` controla el LED de GPIO4 y el que envía `2`, el de GPIO2.
 
 ## 4. Probar sin botones: el Terminal
 
