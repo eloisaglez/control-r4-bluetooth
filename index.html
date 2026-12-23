@@ -39,7 +39,10 @@
   #botones { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 14px; }
   .boton { position: relative; min-height: 150px; padding: 14px 10px; border-radius: 22px; color: #fff;
            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-           font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; touch-action: manipulation; }
+           font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; touch-action: manipulation;
+           user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .boton.mantener { touch-action: none; }   /* que el dedo no mueva la página */
+  .boton small { display: block; font-size: .82rem; font-weight: 500; }
   .boton > svg { width: 62px; height: 62px; }
   .boton:active { transform: scale(.97); }
   .boton[aria-disabled=true] { opacity: .5; }
@@ -62,6 +65,10 @@
   dialog input[type=text], dialog select { display: block; width: 100%; min-height: 48px; margin-top: 4px;
            padding: 8px 12px; border: 1px solid var(--borde); border-radius: 10px;
            background: var(--fondo); color: var(--texto); font-size: 16px; }
+  dialog .nota { font-size: .9rem; color: var(--suave); margin: -8px 0 14px; }
+  dialog .nota.alerta { background: #ffe39a; color: #3a2a00; border-radius: 10px; padding: 10px 12px; margin-top: 0; }
+  dialog label.casilla { display: flex; gap: 10px; align-items: center; min-height: 44px; font-weight: 650; margin-bottom: 8px; }
+  .casilla input { width: 24px; height: 24px; flex: none; }
   fieldset { border: 0; padding: 0; margin: 0 0 14px; }
   legend { font-weight: 650; padding: 0; margin-bottom: 6px; }
   .opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
@@ -107,13 +114,17 @@
         <input type="text" id="nombre" maxlength="20" required autocomplete="off">
       </label>
       <label class="campo">Comando que envía
-        <select id="comando">
-          <option value="0">0: apagar todo</option>
-          <option value="1">1: LED 1 (en la UNO R4, el naranja)</option>
-          <option value="2">2: LED 2 (en la UNO R4, la matriz)</option>
-          <option value="3">3: los dos a la vez</option>
-        </select>
+        <input type="text" id="comando" maxlength="1" required pattern="[0-3A-Za-z]"
+               title="Un número del 0 al 3 o una letra de la A a la Z" autocomplete="off" autocapitalize="characters">
       </label>
+      <p class="nota">LED: 0 apaga todo, 1 LED 1, 2 LED 2 (la matriz en la UNO R4), 3 los dos.<br>
+        Motores: una letra, por ejemplo A avanzar, R retroceder, I izquierda, D derecha, P parar.</p>
+      <label class="casilla"><input type="checkbox" id="mantener"> Funciona solo mientras lo mantengo pulsado</label>
+      <label class="campo" id="campoSoltar">Comando que envía al soltarlo
+        <input type="text" id="soltar" maxlength="1" required pattern="[0-3A-Za-z]"
+               title="Un número del 0 al 3 o una letra de la A a la Z" autocomplete="off" autocapitalize="characters">
+      </label>
+      <p class="nota alerta" id="avisoLetra">Las letras necesitan un sketch que las entienda, como uno de motores. Con los sketches de los LED, encienden o apagan los LED sin sentido.</p>
       <label class="campo">Posición
         <select id="posicion"></select>
       </label>
@@ -134,7 +145,9 @@
   const SERVICIO = '19b10000-e8f2-537e-4f6c-d104768a1214';
   const CARACT   = '19b10001-e8f2-537e-4f6c-d104768a1214';
 
-  // Botones que salen la primera vez
+  // Botones que salen la primera vez.
+  // comando: un número del 0 al 3 o una letra entre comillas, como 'A'.
+  // soltar (opcional): comando que se envía al dejar de pulsar, como 'P'.
   const BOTONES_INICIALES = [
     { nombre: 'LED 1',        icono: 'bombilla', color: 'naranja', comando: 1 },
     { nombre: 'LED 2',        icono: 'matriz',   color: 'rojo',    comando: 2 },
@@ -184,9 +197,19 @@
   const CLAVE = 'botones-bluetooth';
   const copiaInicial = () => BOTONES_INICIALES.map(b => ({ ...b }));
 
+  // Convierte lo escrito en un comando: número del 0 al 3, letra mayúscula o null
+  function leerComando(texto) {
+    texto = texto.trim().toUpperCase();
+    if (/^[0-3]$/.test(texto)) return Number(texto);
+    return /^[A-Z]$/.test(texto) ? texto : null;
+  }
+
+  const comandoValido = c => [0, 1, 2, 3].includes(c) || (typeof c === 'string' && /^[A-Z]$/.test(c));
+
   function esValido(b) {
     return b && typeof b.nombre === 'string' && Object.hasOwn(ICONOS, b.icono) &&
-           Object.hasOwn(COLORES, b.color) && [0, 1, 2, 3].includes(b.comando);
+           Object.hasOwn(COLORES, b.color) && comandoValido(b.comando) &&
+           (b.soltar === undefined || comandoValido(b.soltar));
   }
 
   function leerBotones() {
@@ -210,6 +233,7 @@
   // ---------- Dibujar la cuadrícula ----------
 
   function dibujar() {
+    soltarBoton();   // por si había un botón pulsado
     const zona = $('botones');
     zona.textContent = '';
 
@@ -227,7 +251,13 @@
       } else {
         boton.setAttribute('aria-disabled', !caracteristica);
         boton.setAttribute('aria-pressed', b.comando === ultimoValor);
-        boton.addEventListener('click', () => enviar(b));
+        if (b.soltar === undefined) {
+          boton.addEventListener('click', () => enviar(b));
+        } else {
+          boton.classList.add('mantener');
+          texto.insertAdjacentHTML('beforeend', '<small>Mantén pulsado</small>');
+          prepararMantener(boton, b);
+        }
       }
       zona.append(boton);
     });
@@ -259,12 +289,15 @@
   function abrirVentana(i) {
     indice = i;
     const nuevo = i < 0;
-    const b = nuevo ? { nombre: '', icono: 'bombilla', color: 'azul', comando: 1 } : botones[i];
+    const b = nuevo ? { nombre: '', icono: 'bombilla', color: 'azul', comando: '' } : botones[i];
     const plazas = botones.length + (nuevo ? 1 : 0);
 
     $('titulo').textContent = nuevo ? 'Botón nuevo' : 'Cambiar botón';
     $('nombre').value = b.nombre;
     $('comando').value = b.comando;
+    $('mantener').checked = b.soltar !== undefined;
+    $('soltar').value = b.soltar ?? '';
+    actualizarCampos();
     $('posicion').innerHTML = Array.from({ length: plazas }, (_, n) => `<option value="${n}">${n + 1}</option>`).join('');
     $('posicion').value = nuevo ? plazas - 1 : i;
     $('formulario').elements.icono.value = b.icono;
@@ -272,6 +305,25 @@
     $('borrar').hidden = nuevo;
     $('ventana').showModal();
   }
+
+  // Muestra u oculta los campos que dependen de lo elegido
+  function actualizarCampos() {
+    const mantener = $('mantener').checked;
+    $('campoSoltar').hidden = !mantener;
+    $('soltar').disabled = !mantener;
+    const esLetra = campo => typeof leerComando(campo.value) === 'string';
+    $('avisoLetra').hidden = !(esLetra($('comando')) || (mantener && esLetra($('soltar'))));
+  }
+
+  $('comando').addEventListener('input', actualizarCampos);
+  $('soltar').addEventListener('input', actualizarCampos);
+  $('mantener').addEventListener('change', () => {
+    // Propone parar: P si el comando es una letra, 0 si es un número
+    if ($('mantener').checked && !$('soltar').value) {
+      $('soltar').value = typeof leerComando($('comando').value) === 'number' ? '0' : 'P';
+    }
+    actualizarCampos();
+  });
 
   function cambiarBotones() {
     guardarBotones();
@@ -285,7 +337,8 @@
     const nombre = $('nombre').value.trim();
     if (!nombre) { $('nombre').value = ''; $('formulario').reportValidity(); return; }
     const boton = { nombre, icono: campos.icono.value, color: campos.color.value,
-                    comando: Number($('comando').value) };
+                    comando: leerComando($('comando').value) };
+    if ($('mantener').checked) boton.soltar = leerComando($('soltar').value);
     if (indice >= 0) botones.splice(indice, 1);
     botones.splice(Number($('posicion').value), 0, boton);
     cambiarBotones();
@@ -319,6 +372,7 @@
 
   function alDesconectar() {
     caracteristica = null;
+    pulsado = null;
     ultimoValor = null;
     $('conectar').textContent = 'Conectar';
     mostrar('Desconectado');
@@ -346,29 +400,79 @@
     $('conectar').disabled = false;
   }
 
+  // Un número se envía tal cual (0 a 3); una letra, con su código ASCII (A = 65)
+  const aByte = comando => typeof comando === 'number' ? comando : comando.charCodeAt(0);
+
+  // Devuelve true si hay conexión y el envío se ha puesto en la cola
   function enviar(boton) {
     if (!caracteristica) {
       mostrar('Primero pulsa Conectar');
-      return;
+      return false;
     }
+    ponerEnCola(boton.comando, `Enviado: ${boton.nombre} (${boton.comando})`, 1);
+    return true;
+  }
+
+  function ponerEnCola(comando, mensaje, intentos) {
     cola = cola.then(async () => {
-      if (!caracteristica) return;
-      try {
-        const datos = Uint8Array.of(boton.comando);   // 1 byte
-        if (caracteristica.writeValueWithResponse) {
-          await caracteristica.writeValueWithResponse(datos);
-        } else {
-          await caracteristica.writeValue(datos);
+      for (let i = 1; i <= intentos && caracteristica; i++) {
+        try {
+          const datos = Uint8Array.of(aByte(comando));   // 1 byte
+          if (caracteristica.writeValueWithResponse) {
+            await caracteristica.writeValueWithResponse(datos);
+          } else {
+            await caracteristica.writeValue(datos);
+          }
+          if (!caracteristica) return;   // se desconectó mientras tanto
+          ultimoValor = comando;
+          mostrar(mensaje, 'ok');
+          marcarActivo();
+          return;
+        } catch (e) {
+          if (caracteristica) mostrar('Error al enviar: ' + e.message, 'error');
         }
-        if (!caracteristica) return;   // se desconectó mientras tanto
-        ultimoValor = boton.comando;
-        mostrar(`Enviado: ${boton.nombre} (${boton.comando})`, 'ok');
-        marcarActivo();
-      } catch (e) {
-        if (caracteristica) mostrar('Error al enviar: ' + e.message, 'error');
       }
     });
   }
+
+  // ---------- Botones que funcionan mientras se mantienen pulsados ----------
+
+  let pulsado = null;   // botón que se está manteniendo ahora
+
+  function pulsarBoton(b) {
+    if (pulsado !== b && enviar(b)) pulsado = b;
+  }
+
+  // Sin argumento suelta el que haya. Parar es importante: se intenta 3 veces.
+  function soltarBoton(b = pulsado) {
+    if (!pulsado || b !== pulsado) return;
+    pulsado = null;
+    if (caracteristica) ponerEnCola(b.soltar, `Enviado: ${b.soltar} al soltar ${b.nombre}`, 3);
+  }
+
+  function prepararMantener(el, b) {
+    const esTecla = e => e.key === ' ' || e.key === 'Enter';
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      el.setPointerCapture(e.pointerId);   // avisa al soltar aunque el dedo se salga
+      pulsarBoton(b);
+    });
+    for (const evento of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+      el.addEventListener(evento, () => soltarBoton(b));
+    }
+    el.addEventListener('keydown', e => {
+      if (!esTecla(e)) return;
+      e.preventDefault();
+      if (!e.repeat) pulsarBoton(b);
+    });
+    el.addEventListener('keyup', e => { if (esTecla(e)) soltarBoton(b); });
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  // También se suelta al cambiar de pestaña, de ventana o de aplicación
+  window.addEventListener('blur', () => soltarBoton());
+  window.addEventListener('pagehide', () => soltarBoton());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) soltarBoton(); });
 
   // Marca con un borde los botones del último comando enviado
   function marcarActivo() {

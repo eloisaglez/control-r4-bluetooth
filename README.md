@@ -63,7 +63,9 @@ Web Bluetooth solo funciona en páginas `https://`. Con GitHub Pages (*Settings 
 1. En iPhone, abre esa dirección en **Bluefy**. En Android, en **Chrome**.
 2. Con la placa alimentada y sin otra app conectada, pulsa **Conectar** y elige la placa.
 3. Cuando ponga "Conectado", toca los botones. El último que has enviado queda marcado con un borde.
-4. Para añadir, cambiar o borrar botones, pulsa **Editar botones**. Puedes elegir nombre, icono, color, posición y comando (0 a 3). Se guardan solo en ese navegador.
+4. Para añadir, cambiar o borrar botones, pulsa **Editar botones**. Puedes elegir nombre, icono, color, posición y comando. Se guardan solo en ese navegador.
+5. El comando es un número del 0 al 3 (LED) o una letra de la A a la Z (por ejemplo, para motores: `A` avanzar, `R` retroceder, `P` parar). La letra se envía como 1 byte con su código ASCII. **Los sketches de los LED no entienden las letras**: hace falta un sketch que las use.
+6. Con **Funciona solo mientras lo mantengo pulsado**, el botón envía su comando al pulsarlo y otro al soltarlo, por ejemplo `P` para parar.
 
 ## 4. Controlarla con la app BLE Controller
 
