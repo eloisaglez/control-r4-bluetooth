@@ -7,6 +7,12 @@
 // de placas "esp32" de Espressif (versión 3.x o 4.x).
 // NO uses la librería ArduinoBLE en este sketch.
 //
+// Qué modelos de ESP32 sirven:
+//   Este sketch usa Bluetooth LE (BLE), no Bluetooth clásico.
+//   Tienen BLE: ESP32 original (WROOM-32), S3, C3 y C6. El S2 no tiene Bluetooth.
+//   Está probado solo en un ESP32 original. En otros modelos, comprueba en el
+//   esquema de la placa qué pines puedes usar y cambia PIN_LED1 y PIN_LED2.
+//
 // Conexiones:
 //   LED 1: GPIO4 -> resistencia de 220 ohmios -> pata larga del LED;
 //          pata corta del LED -> GND

@@ -57,6 +57,21 @@ Cada comando fija el estado de los dos LED. Por ejemplo, `1` enciende el primero
 
 Si usas la página web con el ESP32, el botón **LED naranja** controla el LED de GPIO4 y el botón **Matriz**, el de GPIO2.
 
+## Qué modelos de ESP32 sirven
+
+Hay dos tipos de Bluetooth que no son compatibles entre sí: el **clásico** y el **BLE** (Bluetooth LE). Este proyecto usa **BLE**, así que la placa tiene que tenerlo:
+
+| Modelo | BLE | Bluetooth clásico | ¿Sirve para este proyecto? |
+| --- | --- | --- | --- |
+| ESP32 original (WROOM-32, WROOM-32D…) | Sí | Sí | **Sí, probado** |
+| ESP32-S3, ESP32-C3, ESP32-C6 | Sí | No | Debería servir, sin probar |
+| ESP32-S2 | No | No | No |
+
+- **Los pines cambian según la placa.** Mira su esquema y, si hace falta, cambia `PIN_LED1` y `PIN_LED2` al principio del sketch. El LED integrado tampoco está siempre en GPIO2: muchas placas S3, C3 y C6 llevan un LED RGB en otro pin, que este sketch no controla.
+- **En el IDE**, elige en *Herramientas → Placa* el modelo que corresponda.
+- **En la app**, si te deja elegir el tipo de Bluetooth, usa **BLE** y no el modo clásico.
+- **Cuidado con los ejemplos de internet:** los que usan `BluetoothSerial` son de Bluetooth clásico. Solo funcionan en el ESP32 original y no sirven para la página web, el iPhone ni la UNO R4 WiFi.
+
 ## Si algo no funciona
 
 | Síntoma | Qué hacer |
