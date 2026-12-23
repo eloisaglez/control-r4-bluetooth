@@ -8,6 +8,8 @@ Proyecto de aula: controlar desde el móvil el LED naranja y la matriz de LED de
 | --- | --- |
 | `index.html` | Página web con botones que se conecta a la placa (Web Bluetooth). Es la que publica GitHub Pages. |
 | `control_r4/control_r4.ino` | Programa (sketch) que se sube a la placa. |
+| `control_esp32/control_esp32.ino` | El mismo control para una placa ESP32. |
+| `BLE_CONTROLLER.md` | Guía para usar la app BLE Controller (iPhone) en lugar de la web. |
 | `README.md` | Esta explicación. |
 
 ## Material
@@ -61,6 +63,10 @@ Web Bluetooth solo funciona en páginas `https://`. Con GitHub Pages (*Settings 
 1. En iPhone, abre esa dirección en **Bluefy**. En Android, en **Chrome**.
 2. Con la placa alimentada y sin otra app conectada, pulsa **Conectar** y elige la placa.
 3. Cuando ponga "Conectado", usa los cuatro botones.
+
+## 4. Controlarla con la app BLE Controller
+
+En iPhone también puedes crear tus propios botones con una app gratuita. Sigue la [guía de BLE Controller](BLE_CONTROLLER.md), que incluye las conexiones del ESP32.
 
 ## Compatibilidad
 
